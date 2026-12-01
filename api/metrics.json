@@ -1,0 +1,40 @@
+{
+  "sklearn_version": "1.9.1",
+  "presence": {
+    "model": "linear_svm",
+    "cv_macro_f1": {
+      "naive_bayes": 0.8987,
+      "logistic_regression": 0.954,
+      "linear_svm": 0.9579
+    },
+    "test_accuracy": 0.9509,
+    "test_macro_f1": 0.9505,
+    "per_class_f1": {
+      "Dark": 0.9456,
+      "Not Dark": 0.9553
+    },
+    "train_size": 2116,
+    "test_size": 530
+  },
+  "category": {
+    "model": "linear_svm",
+    "cv_macro_f1": {
+      "naive_bayes": 0.714,
+      "logistic_regression": 0.7715,
+      "linear_svm": 0.803
+    },
+    "test_accuracy": 0.9492,
+    "test_macro_f1": 0.7941,
+    "per_class_f1": {
+      "Forced Action": 1.0,
+      "Misdirection": 0.9041,
+      "Obstruction": 0.7692,
+      "Scarcity": 0.9882,
+      "Sneaking": 0.0,
+      "Social Proof": 0.9921,
+      "Urgency": 0.9048
+    },
+    "train_size": 942,
+    "test_size": 236
+  }
+}

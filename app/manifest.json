@@ -1,31 +1,21 @@
 {
     "manifest_version": 3,
-    "name": "All-n-Beyond",
-    "version": "1.2",
-    "description": "Recognize dark patterns in online stores  and websites",
+    "name": "Dark Pattern Buster",
+    "version": "2.0",
+    "description": "Highlights dark patterns (fake urgency, scarcity, social proof and more) on shopping websites.",
     "action": {
-        "default_popup": "popup.html"
+        "default_popup": "popup.html",
+        "default_title": "Dark Pattern Buster"
+    },
+    "background": {
+        "service_worker": "js/background.js"
     },
     "content_scripts": [{
-        "matches": [
-            "<all_urls>"
-        ],
-        "js": [
-            "js/common.js",
-            "js/block_segment.js",
-            "js/content.js"
-        ],
-        "css": [
-            "css/main.css"
-        ],
+        "matches": ["<all_urls>"],
+        "js": ["js/common.js", "js/block_segment.js", "js/content.js"],
+        "css": ["css/main.css"],
         "run_at": "document_end"
     }],
-    "permissions": [
-        "activeTab",
-        "tabs",
-        "storage"
-    ],
-    "host_permissions": [
-        "<all_urls>"
-    ]
+    "permissions": ["activeTab", "tabs"],
+    "host_permissions": ["http://127.0.0.1:5000/*", "http://localhost:5000/*"]
 }

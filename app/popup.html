@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+    <meta charset="utf-8">
+    <title>Dark Pattern Buster</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins&display=swap">
     <link rel="stylesheet" href="css/popup.css" type="text/css">
     <link rel="stylesheet" href="css/main.css" type="text/css">
@@ -10,7 +12,7 @@
 
 <body>
     <div class="modal-header">
-        <h1>All-n-Beyond</h1>
+        <h1>Dark Pattern Buster</h1>
     </div>
     <div class="modal-content">
         <div class="loading-spinner"></div>
@@ -24,6 +26,8 @@
         </div>
         <button class="analyze-button" type="button">Burst Patterns</button>
         <button id="report" class="report-button" type="button">Report</button>
+        <button id="download-report" class="report-button" type="button">Download report</button>
+        <p class="status" id="api-status"></p>
         <ul>
             <li>
                 <a href="http://127.0.0.1:8080/" target="_blank">report with image?</a>
@@ -40,10 +44,9 @@
 
 
     </div>
-    <script src="js/popup.js"></script>
-    <script src="js/canva.js"></script>
-    <script src="js/capture.js"></script>
+    <script src="js/config.js"></script>
     <script src="js/Crop.js"></script>
+    <script src="js/popup.js"></script>
 
 
 
