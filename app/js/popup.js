@@ -22,6 +22,27 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    var downloadButton = document.getElementById("download-report");
+    if (downloadButton) {
+        downloadButton.onclick = function () {
+            chrome.tabs.query({ currentWindow: true, active: true }, function (tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, { message: "download_report" });
+            });
+        };
+    }
+
+    // Show whether the local API is running, so users know why analysis would fail.
+    var statusEl = document.getElementById("api-status");
+    if (statusEl) {
+        fetch(API_BASE + "/health")
+            .then(function (r) { return r.json(); })
+            .then(function () { statusEl.textContent = "API connected"; statusEl.style.color = "#1f6f43"; })
+            .catch(function () {
+                statusEl.textContent = "API offline: run python api/app.py";
+                statusEl.style.color = "#b3261e";
+            });
+    }
+
     var linkElement = document.getElementsByClassName("link")[0];
     if (linkElement) {
         linkElement.onclick = function () {
@@ -95,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function sendData(imageData, description) {
-        fetch('http://127.0.0.1:5000/report', {
+        fetch(API_BASE + '/report', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -107,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
         })
             .then(response => response.json())
             .then(data => {
-                alert(data.message);
+                alert(data.message || data.error);
             })
             .catch(error => {
                 console.log(error)
