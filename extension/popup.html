@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dark Pattern Buster</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><img src="icons/icon32.png" alt="" width="22" height="22"><h1>Dark Pattern Buster</h1></header>
+  <main>
+    <div class="count"><span id="count">–</span><small id="count-label">Scan the page to start</small></div>
+    <div id="cats" class="cats"></div>
+    <button id="scan" class="primary">Scan this page</button>
+    <div class="row">
+      <button id="hide" disabled>Hide flagged</button>
+      <button id="download" disabled>Download report</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="auto"> Scan pages automatically</label>
+    <button id="report" class="link">Model missed something? Report it</button>
+    <p class="note">The model runs on your device. No page content leaves your browser.</p>
+    <p class="note" id="err"></p>
+  </main>
+  <script src="core/detector.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

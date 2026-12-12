@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/sync.mjs",
+  "outputDirectory": "web",
+  "functions": {
+    "api/**/*.js": { "maxDuration": 20, "includeFiles": "{core,ml}/*.json" }
+  },
+  "headers": [
+    { "source": "/core/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
+  ]
+}

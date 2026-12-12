@@ -1,0 +1,242 @@
+{
+  "sklearn_version": "1.9.1",
+  "threshold": 0.5,
+  "presence": {
+    "model": "word+char_tfidf+logreg C=30",
+    "cv_macro_f1": {
+      "word_tfidf+linear_svm (v2)": 0.9579,
+      "word+char_tfidf+logreg C=3": 0.9612,
+      "word+char_tfidf+logreg C=10": 0.9636,
+      "word+char_tfidf+logreg C=30": 0.964
+    },
+    "test_accuracy": 0.9679,
+    "test_macro_f1": 0.9676,
+    "per_class": {
+      "Dark": {
+        "precision": 0.9582,
+        "recall": 0.9703,
+        "f1-score": 0.9642,
+        "support": 236.0
+      },
+      "Not Dark": {
+        "precision": 0.9759,
+        "recall": 0.966,
+        "f1-score": 0.9709,
+        "support": 294.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Dark",
+        "Not Dark"
+      ],
+      "matrix": [
+        [
+          229,
+          7
+        ],
+        [
+          10,
+          284
+        ]
+      ]
+    },
+    "train_size": 2116,
+    "test_size": 530,
+    "error_examples": [
+      {
+        "text": "ONCE IT'S GONE, IT'S GONE",
+        "label": "Dark",
+        "p_dark": 0.096
+      },
+      {
+        "text": "FLASH 19:15:22",
+        "label": "Dark",
+        "p_dark": 0.233
+      },
+      {
+        "text": "Personalize your doll",
+        "label": "Dark",
+        "p_dark": 0.314
+      },
+      {
+        "text": "Merchandise: $69.99iService Charge: $14.99 Total Before Tax: $84.98 Estimated Tax:$5.63Order Total: $90.61",
+        "label": "Dark",
+        "p_dark": 0.384
+      },
+      {
+        "text": "Enjoy FREE shipping with WSJwine Advantage",
+        "label": "Dark",
+        "p_dark": 0.386
+      },
+      {
+        "text": "1 day 08:15:25",
+        "label": "Dark",
+        "p_dark": 0.431
+      },
+      {
+        "text": "Congratulations! You qualify to receive Rechargeable 10-Function Bullet Vibe for FREE!",
+        "label": "Dark",
+        "p_dark": 0.483
+      },
+      {
+        "text": "Hit the Road with Attitude. Choose Rovos Cape Town Satin Silver Wheels for a bona fide bump in attitude. These wheels feature a contemporary five-spoke design t",
+        "label": "Not Dark",
+        "p_dark": 0.56
+      },
+      {
+        "text": "FREE Shipping",
+        "label": "Not Dark",
+        "p_dark": 0.595
+      },
+      {
+        "text": "Same day shipping for orders placed by 6pm (EST)",
+        "label": "Not Dark",
+        "p_dark": 0.66
+      },
+      {
+        "text": "In order to give you a better service we use cookies. By continuing to browse the site you are agreeing to our use of cookies. I Agree",
+        "label": "Not Dark",
+        "p_dark": 0.746
+      },
+      {
+        "text": "Subscribe to our YouTube Channel",
+        "label": "Not Dark",
+        "p_dark": 0.76
+      }
+    ]
+  },
+  "category": {
+    "model": "word+char_tfidf+logreg C=30",
+    "cv_macro_f1": {
+      "word_tfidf+linear_svm (v2)": 0.803,
+      "word+char_tfidf+logreg C=3": 0.7986,
+      "word+char_tfidf+logreg C=10": 0.8224,
+      "word+char_tfidf+logreg C=30": 0.8226
+    },
+    "test_accuracy": 0.9619,
+    "test_macro_f1": 0.8226,
+    "per_class": {
+      "Forced Action": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "Misdirection": {
+        "precision": 0.9459,
+        "recall": 0.8974,
+        "f1-score": 0.9211,
+        "support": 39.0
+      },
+      "Obstruction": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1-score": 0.9091,
+        "support": 5.0
+      },
+      "Scarcity": {
+        "precision": 0.9767,
+        "recall": 1.0,
+        "f1-score": 0.9882,
+        "support": 84.0
+      },
+      "Sneaking": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 2.0
+      },
+      "Social Proof": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 63.0
+      },
+      "Urgency": {
+        "precision": 0.9512,
+        "recall": 0.9286,
+        "f1-score": 0.9398,
+        "support": 42.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Forced Action",
+        "Misdirection",
+        "Obstruction",
+        "Scarcity",
+        "Sneaking",
+        "Social Proof",
+        "Urgency"
+      ],
+      "matrix": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          35,
+          0,
+          0,
+          2,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          84,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          63,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          2,
+          0,
+          0,
+          39
+        ]
+      ]
+    },
+    "train_size": 942,
+    "test_size": 236
+  }
+}

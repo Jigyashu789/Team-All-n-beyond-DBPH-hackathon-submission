@@ -1,0 +1,24 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci || npm install
+      - run: npm test
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ml/requirements.txt
+      - name: Retrain from scratch and check the model still clears the quality bar
+        run: |
+          python ml/train.py
+          python -c "import json; m=json.load(open('ml/metrics.json')); assert m['presence']['test_macro_f1']>=0.95, m['presence']; assert m['category']['test_macro_f1']>=0.78, m['category']; print('quality gate passed')"

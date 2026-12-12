@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dark Pattern Buster: spot manipulative design on shopping sites</title>
+  <meta name="description" content="Scan any shopping page for dark patterns: fake urgency, false scarcity, pushy social proof, confirmshaming and more. Free web app, API and Chrome extension.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#"><img src="favicon.svg" alt="" width="28" height="28"> Dark Pattern Buster</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#model">Model</a>
+      <a href="#extension">Extension</a>
+      <a href="#api">API</a>
+      <a href="https://github.com/Jigyashu789/team-all-n-beyond-dbph-hackathon-submission" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Free · open source · ML that runs in your browser</p>
+      <h1>Catch the tricks a shopping page<br>plays on you.</h1>
+      <p class="lede">Countdown timers that reset. "Only 2 left!" that never runs out. "No thanks, I hate saving money."
+        Paste a link and Dark Pattern Buster flags the manipulative text, names the trick and tells you what to do about it.</p>
+
+      <div class="scanner" id="scanner">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab active" data-tab="url" aria-selected="true">Scan a URL</button>
+          <button role="tab" class="tab" data-tab="text" aria-selected="false">Paste text</button>
+          <button role="tab" class="tab" data-tab="demo" aria-selected="false">Try the demo shop</button>
+        </div>
+
+        <form class="panel" id="panel-url" data-panel="url">
+          <input id="url-input" type="text" inputmode="url" placeholder="https://shop.example.com/product/123" autocomplete="off" required>
+          <button class="go" type="submit">Scan page</button>
+          <p class="hint">The page is fetched by our server and nothing is stored. Some big stores block automated visits: use the
+            <a href="#extension">extension</a> or paste the text for those.</p>
+        </form>
+
+        <form class="panel hidden" id="panel-text" data-panel="text">
+          <textarea id="text-input" rows="6" placeholder="Paste text from a page, one piece per line, e.g.&#10;Hurry! Only 2 left in stock&#10;Sale ends in 04:59&#10;No thanks, I'd rather pay full price"></textarea>
+          <button class="go" type="submit">Check text</button>
+          <p class="hint">Runs entirely in your browser: the text never leaves this page.</p>
+        </form>
+
+        <div class="panel hidden" id="panel-demo" data-panel="demo">
+          <p>A fake store with seven tricks hidden in it. Can the model find them all?</p>
+          <div class="row">
+            <button class="go" id="demo-scan" type="button">Scan the demo shop</button>
+            <a class="ghost" href="demo-shop.html" target="_blank" rel="noopener">Open it first</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="results hidden" id="results" aria-live="polite">
+      <div class="results-head">
+        <div class="score" id="score">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="bar" id="score-bar"/></svg>
+          <div class="score-num"><span id="score-value">0</span><small>flagged</small></div>
+        </div>
+        <div class="results-meta">
+          <h2 id="results-title">Results</h2>
+          <p id="results-sub" class="muted"></p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <ol class="findings" id="findings"></ol>
+      <p class="empty hidden" id="empty">No dark patterns found. The model checks visible text only, so tricks hidden in images or layout won't show up.</p>
+    </section>
+
+    <div class="error hidden" id="error" role="alert"></div>
+
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><span>1</span><h3>Split the page</h3><p>The page is broken into the short pieces of text a shopper reads: buttons, badges, stock messages, pop-ups.</p></div>
+        <div class="step"><span>2</span><h3>Is it a dark pattern?</h3><p>A classifier trained on 2,600+ labelled strings from real shopping sites scores each piece from 0 to 100%.</p></div>
+        <div class="step"><span>3</span><h3>Which trick?</h3><p>Flagged text is sorted into one of seven types, each with a plain explanation and a tip.</p></div>
+      </div>
+      <div class="types" id="types"></div>
+    </section>
+
+    <section class="model" id="model">
+      <h2>The model</h2>
+      <p>Two logistic-regression classifiers on TF-IDF word (1–2) and character (2–5) n-grams, selected by 5-fold cross-validation.
+        The same weights run in Python (training), in your browser and in the API. A test checks that the JavaScript port matches scikit-learn.
+        Scores are on a held-out 20% split with no duplicate strings shared with training.</p>
+      <div class="table-wrap"><table id="metrics-table"><thead><tr><th>Model</th><th>Task</th><th>Accuracy</th><th>Macro F1</th><th>v2 macro F1</th></tr></thead><tbody></tbody></table></div>
+      <details>
+        <summary>Per-category scores and honest limits</summary>
+        <div class="table-wrap"><table id="per-class"><thead><tr><th>Category</th><th>Precision</th><th>Recall</th><th>F1</th><th>Test examples</th></tr></thead><tbody></tbody></table></div>
+        <p class="muted">Sneaking and Forced Action have only 12 and 4 labelled examples in the dataset, so the model rarely predicts them.
+          It reads text only: tricks that live in layout, colour or pre-ticked boxes without text are out of reach.</p>
+      </details>
+    </section>
+
+    <section class="extension" id="extension">
+      <div>
+        <h2>Chrome extension</h2>
+        <p>Highlights dark patterns right on the page you're shopping on, with an explanation on hover. The model ships inside the extension,
+          so it works on any site, including ones that block scanners, and no browsing data leaves your computer.</p>
+        <ol class="install">
+          <li><a href="https://github.com/Jigyashu789/team-all-n-beyond-dbph-hackathon-submission/archive/refs/heads/main.zip">Download the code</a> and unzip it.</li>
+          <li>Open <code>chrome://extensions</code> and switch on <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and choose the <code>extension</code> folder.</li>
+          <li>Open a shopping page, click the extension icon, then <b>Scan this page</b>.</li>
+        </ol>
+      </div>
+      <img src="extension-preview.png" alt="Extension highlighting a scarcity message on a product page" loading="lazy">
+    </section>
+
+    <section class="api" id="api">
+      <h2>API</h2>
+      <p>Free JSON API with CORS enabled.</p>
+<pre><code>curl -X POST https://<span class="host"></span>/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"texts": ["Only 3 left in stock!", "Add to cart"]}'</code></pre>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Endpoint</th><th>Body</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /api/analyze</code></td><td><code>{"texts": [...]}</code></td><td>per-text flag, confidence, category, explanation</td></tr>
+          <tr><td><code>POST /api/scan</code></td><td><code>{"url": "..."}</code></td><td>flagged text from a live page plus a summary</td></tr>
+          <tr><td><code>GET /api/health</code></td><td></td><td>model version and test scores</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by Team All-n-Beyond (Abhishek Manral, Ravi Ranjan, Jigyashu Saxena) for the Dark Patterns Buster Hackathon. v3 by Jigyashu Saxena.</p>
+    <p class="muted">A screening aid, not a verdict: always use your own judgement.</p>
+  </footer>
+
+  <script src="core/detector.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

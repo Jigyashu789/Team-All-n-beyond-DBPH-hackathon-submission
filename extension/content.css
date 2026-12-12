@@ -1,0 +1,23 @@
+/* Injected into web pages. !important because page styles would otherwise win. */
+.dpb-flag {
+  outline: 2.5px solid var(--dpb-c, #e8590c) !important;
+  outline-offset: 2px !important;
+  background-color: color-mix(in srgb, var(--dpb-c, #e8590c) 10%, transparent) !important;
+  border-radius: 3px !important;
+  cursor: help !important;
+}
+.dpb-hidden { visibility: hidden !important; }
+#dpb-tip {
+  position: fixed !important; z-index: 2147483647 !important; max-width: 320px !important;
+  background: #16141f !important; color: #f1f3f5 !important; border-radius: 10px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3) !important; font: 400 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  padding: 0 !important; overflow: hidden !important; pointer-events: none !important; text-align: left !important;
+}
+#dpb-tip .dpb-h { display: flex !important; justify-content: space-between !important; gap: 12px !important; padding: 7px 12px !important; font-weight: 700 !important; color: #fff !important; }
+#dpb-tip .dpb-b { padding: 8px 12px 10px !important; margin: 0 !important; }
+#dpb-tip .dpb-t { padding: 0 12px 10px !important; margin: 0 !important; color: #c9c9d1 !important; }
+#dpb-toast {
+  position: fixed !important; z-index: 2147483647 !important; right: 16px !important; bottom: 16px !important; max-width: 360px !important;
+  padding: 10px 14px !important; border-radius: 10px !important; font: 500 14px/1.4 system-ui, sans-serif !important; color: #fff !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25) !important;
+}

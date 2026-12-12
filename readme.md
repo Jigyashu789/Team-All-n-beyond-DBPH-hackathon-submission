@@ -1,127 +1,119 @@
-# Dark Pattern Buster
+# 🔍 Dark Pattern Buster v3
 
-A Chrome extension that spots **dark patterns** on shopping websites (fake urgency, artificial scarcity, pressure from "social proof", misdirection and more), highlights them on the page, and explains each one. Classification is done by a small machine-learning API that runs on your own machine, so no browsing data leaves your computer.
+**Spot the tricks a shopping page plays on you.** Fake countdown timers, "only 2 left!", "27 people are viewing this",
+"No thanks, I prefer paying full price": Dark Pattern Buster flags manipulative text on any web page, names the trick and explains it.
 
-Built by **Team All-n-Beyond** for the Dark Patterns Buster Hackathon (DBPH), and later rebuilt into a tested, working version.
+**Live:** [dark-pattern-buster.vercel.app](https://dark-pattern-buster.vercel.app): scan a URL, paste text or try the demo shop · [Chrome extension](#chrome-extension) · [API](#api)
 
-![Dark patterns highlighted on a demo shop](docs/demo_detection.png)
+![The extension highlighting dark patterns on the demo shop](docs/extension_v3.png)
+
+One ML model, three ways to use it:
+
+| | What | Where the model runs |
+|---|---|---|
+| 🌐 **Web app** | Scan a live URL, paste text, or try a demo shop with 7 planted tricks | your browser (text, demo) / serverless function (URL scan) |
+| 🧩 **Chrome extension** | Highlights dark patterns on the page you're shopping on, with an explanation on hover | on your device: no server, no data leaves the browser |
+| 🔌 **REST API** | `POST /api/analyze`, `POST /api/scan` | Vercel serverless (Node) |
+
+Built by **Team All-n-Beyond** for the Dark Patterns Buster Hackathon (state-level winner at MNIT Bhopal, national round at IIT BHU). v3 rebuilt by Jigyashu Saxena.
 
 ## How it works
 
 ```
-web page ──► content script: splits the page into text blocks
-                    │  (message)
-                    ▼
-        extension service worker ──► POST /analyze ──► Flask API (localhost:5000)
-                                                          │
-                              1. presence model: dark pattern or not?
-                              2. category model: which of 7 types?
-                    ◄─────────────── labels, one per text block
-web page ◄── highlights + explanation tooltips + summary toast
+page ──► split into short text blocks (buttons, badges, stock messages, pop-ups)
+              │
+              ▼
+   presence model: P(dark pattern) ── below 0.5 ──► ignore
+              │ ≥ 0.5
+              ▼
+   category model: which of 7 types? ──► highlight + explanation + tip
 ```
 
-Pattern types: **Scarcity, Urgency, Social Proof, Misdirection, Obstruction, Sneaking, Forced Action**.
+Both models are **TF-IDF (word 1–2 grams + character 2–5 grams) → logistic regression**, trained in scikit-learn
+(`ml/train.py`) and exported to a 0.9 MB JSON file. `core/detector.js` re-implements the full TF-IDF + logistic-regression
+inference in plain JavaScript, so the **same model** runs in the extension, in the browser and in the API.
+A parity test checks the JavaScript output against scikit-learn on 311 texts (max difference 3·10⁻⁵).
+
+Types: **Urgency, Scarcity, Social Proof, Misdirection, Obstruction, Sneaking, Forced Action.**
 
 ## Model performance
 
-Both models are TF-IDF (word 1–2 grams) + linear SVM pipelines, chosen over Naive Bayes and logistic regression by 5-fold cross-validation. Scores are on a held-out 20% test split with no duplicate strings shared with training.
+Held-out 20% test split, duplicates removed before splitting so no test string is seen in training.
+The model was chosen by 5-fold cross-validation against the v2 model ([`ml/metrics.json`](ml/metrics.json)).
 
-| Model | Task | Test accuracy | Macro F1 |
-|---|---|---|---|
-| Presence | dark pattern vs normal text (2,646 strings) | 95.1% | 0.951 |
-| Category | 7 pattern types (1,178 strings) | 94.9% | 0.794 |
+| Model | Task | Test accuracy | Macro F1 | v2 macro F1 |
+|---|---|---|---|---|
+| Presence | dark pattern or not (2,646 strings) | **96.8%** | **0.968** | 0.951 |
+| Category | which of 7 types (1,178 strings) | **96.2%** | **0.823** | 0.794 |
 
-Macro F1 for categories is limited by very rare classes (Sneaking and Forced Action have only a handful of examples). Full numbers: [`api/metrics.json`](api/metrics.json).
+**Limits, honestly:** Sneaking (12 examples) and Forced Action (4) are too rare to learn well, so the model rarely predicts them.
+It reads text only, so tricks that live in layout, colour or pre-ticked boxes without text are out of reach. On the demo shop it
+catches 6 of the 7 planted tricks (it misses the forced sign-up and labels a sneaked add-on as misdirection) and has one false positive.
 
-## Setup
+## Chrome extension
 
-**1. Start the API**
+1. Download this repo ([zip](https://github.com/Jigyashu789/team-all-n-beyond-dbph-hackathon-submission/archive/refs/heads/main.zip)) and unzip it
+2. Open `chrome://extensions`, switch on **Developer mode**
+3. **Load unpacked** → choose the `extension` folder
+4. Open a shopping page → click the icon → **Scan this page**
 
-```bash
-cd api
-pip install -r requirements.txt
-python app.py          # http://127.0.0.1:5000
-```
-
-The trained models are included. If they're missing, or were saved with a different scikit-learn version, the API retrains them automatically from the datasets in `Models/` (about 5 seconds).
-
-**2. Load the extension**
-
-1. Open `chrome://extensions` and turn on **Developer mode**
-2. Click **Load unpacked** and choose the `app` folder
-3. Pin **Dark Pattern Buster**, open any shopping page and click **Burst Patterns**
-
-The popup shows whether the API is connected.
-
-| Popup button | What it does |
-|---|---|
-| Burst Patterns | scans the page and highlights dark patterns (hover a highlight for details) |
-| toggle | hides or shows the flagged sections of the page |
-| Report | screenshot, crop and describe a dark pattern the model missed (saved to `api/reports.xlsx`) |
-| Download report | saves an HTML list of everything found on the page |
-
-Try it on [`docs/demo_shop.html`](docs/demo_shop.html) (serve it with `python -m http.server`).
-
-**3. Optional: image report app**
-
-`report app/` is a small Flask app (port 8080) that extracts text from screenshots with EasyOCR and appends it to a CSV, for growing the training data.
-
-```bash
-cd "report app"
-pip install -r requirements.txt
-python app.py
-```
+Features: colour-coded highlights per category, tooltip with confidence and a tip, badge count, hide flagged elements,
+HTML report download, optional auto-scan, and "Report a missed pattern" (opens a pre-filled GitHub issue to grow the dataset).
+Permissions: `activeTab` and `storage` only. The extension was tested end to end in Chrome (Playwright, unpacked load, demo shop).
 
 ## API
 
-| Method | Path | Body | Response |
-|---|---|---|---|
-| POST | `/analyze` (or `/`) | `{"tokens": ["text", ...]}` | `{"result": ["Not Dark" \| category, ...], "count": n}` |
-| POST | `/report` | `{"image": "data:image/png;base64,...", "description": "..."}` | `{"message": ...}` |
-| GET | `/health` | | status and model info |
-
-## Retrain the models
-
 ```bash
-cd api
-python train.py        # writes presence_model.joblib, category_model.joblib, metrics.json
+curl -X POST https://dark-pattern-buster.vercel.app/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"texts": ["Only 3 left in stock!", "Add to cart"]}'
 ```
 
-## Tests
+| Endpoint | Body | Returns |
+|---|---|---|
+| `POST /api/analyze` | `{"texts": [...]}` or `{"text": "..."}` (max 2,000) | per text: `isDark`, `confidence`, `category`, `categoryConfidence`, `explanation`, `tip`; plus a summary |
+| `POST /api/scan` | `{"url": "https://..."}` | page title, summary and the flagged text blocks |
+| `GET /api/health` | | model version and test scores |
+
+`/api/scan` fetches pages server-side with SSRF protection: http(s) and standard ports only, DNS checked against private,
+loopback, link-local and cloud-metadata ranges on every redirect, 9 s timeout, 3 MB cap. Sites that block bots (many big stores do)
+return a clear error that points to the extension instead.
+
+## Development
 
 ```bash
-cd api
-pip install pytest pillow
-pytest -q
+npm install
+npm test                 # JS-vs-sklearn parity, API, SSRF guard, page splitting (node:test)
+npm run dev              # web app + API on http://localhost:3000
+
+pip install -r ml/requirements.txt
+python ml/train.py       # retrain, writes core/model.json, ml/metrics.json, ml/parity_cases.json
+npm run sync             # copy the model into web/ and extension/
 ```
 
-CI runs these on every push. The extension was also tested end to end in Chrome for Testing: loaded unpacked, scanned the demo shop, and checked the highlights, labels and offline handling.
+CI runs the JS tests and retrains the model from scratch with a quality gate (presence macro-F1 ≥ 0.95, category ≥ 0.78).
 
 ## Project structure
 
 ```
-api/app.py            Flask API: /analyze, /report, /health
-api/train.py          data cleaning, model selection, evaluation
-api/tests/            pytest suite
-app/                  Chrome extension (Manifest V3)
-  js/background.js    service worker that calls the API
-  js/content.js       page segmentation, highlighting, reports
-  js/block_segment.js splits the page into visual text blocks
-report app/           OCR-based reporting tool
-Models/               datasets and the original training notebooks
-docs/                 screenshots and the demo page
+ml/train.py          data cleaning, model selection (5-fold CV), evaluation, export to JSON
+ml/data/             labelled datasets (dark patterns + normal text from shopping sites)
+core/detector.js     TF-IDF + logistic regression inference in JS, shared by everything below
+core/model.json      exported weights
+api/                 Vercel serverless functions: analyze, scan (URL fetch + page splitting), health
+web/                 static web app and demo shop
+extension/           Chrome extension (Manifest V3), model runs in the service worker
+tests/               node:test suites
+legacy/              hackathon (2024) and v2 code: Flask API, OCR report app, original notebooks
 ```
 
-## What changed in v2
+## What changed in v3
 
-- **Fixed highlighting the wrong elements.** Results were matched to page blocks by the wrong index whenever a page had empty blocks.
-- **Fixed the training data.** The old category model was trained on a file where 306 missing labels had been filled with random categories. Duplicates are now removed before splitting, so test scores are honest.
-- **Better models.** Category macro F1 is 0.79, up from 0.64 for the original model on the same test split.
-- **Reliable API calls.** Requests now go through the extension's service worker. Calling localhost directly from content scripts is blocked on many sites.
-- **Proper JSON API** with input validation, batch prediction and automatic retraining.
-- **No more pop-ups on every scan.** A summary toast replaces the alert and confirm dialogs, and errors explain what to do.
-- **Readable highlights** that don't change the page layout.
-- **Cleanup:** removed unused libraries, a missing script reference and leftover files; added tests and CI.
+- **No local server any more.** v2 needed `python app.py` running on localhost. The model now runs inside the extension, so it works anywhere.
+- **Live web app and public API** on Vercel, including a URL scanner with SSRF protection.
+- **Better model:** word + character n-grams with logistic regression. Presence accuracy rose from 95.1% to 96.8% and category macro-F1 from 0.794 to 0.823, and every flag now has a real probability as its confidence.
+- **One model everywhere**, with a parity test between Python and JavaScript and a retrain-and-check quality gate in CI.
+- **Extension rebuilt:** precise per-element highlighting instead of whole page sections, per-category colours, badge count, auto-scan and issue-based reporting. Broken cropper and localhost permissions removed.
 
 ## Team
 

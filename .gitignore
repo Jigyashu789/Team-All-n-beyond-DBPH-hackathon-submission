@@ -4,3 +4,7 @@ __pycache__/
 api/reports.xlsx
 "report app/data.csv"
 .venv/
+node_modules/
+__pycache__/
+*.pyc
+.vercel
