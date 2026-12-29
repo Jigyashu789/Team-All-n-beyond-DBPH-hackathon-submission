@@ -75,4 +75,6 @@ test("web and extension copies of the model are in sync with core/", () => {
     assert.equal(readFileSync(new URL(`../web/core/${f}`, import.meta.url), "utf8"), src, `web/core/${f}`);
     assert.equal(readFileSync(new URL(`../extension/core/${f}`, import.meta.url), "utf8"), src, `extension/core/${f}`);
   }
+  const agent = readFileSync(new URL("../core/backdoor-agent.js", import.meta.url), "utf8");
+  assert.equal(readFileSync(new URL("../web/core/backdoor-agent.js", import.meta.url), "utf8"), agent, "web/core/backdoor-agent.js");
 });
