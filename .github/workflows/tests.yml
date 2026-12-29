@@ -10,6 +10,8 @@ jobs:
           node-version: "22"
       - run: npm ci || npm install
       - run: npm test
+      - name: Check training data and model files for backdoors
+        run: npm run backdoor-scan -- ml/data legacy --fail-on high
   model:
     runs-on: ubuntu-latest
     steps:

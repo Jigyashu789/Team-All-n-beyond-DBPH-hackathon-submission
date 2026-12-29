@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backdoor Sentinel: check AI models, datasets, prompts and agent tools for backdoors</title>
+  <meta name="description" content="A free agent that checks AI model files, training data, prompts and agent tool configs for backdoors: code that runs on load, poisoned training data, hidden instructions and triggers. Runs in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28"> Dark Pattern Buster</a>
+    <nav>
+      <a href="index.html">Shopping scanner</a>
+      <a href="#checks">What it checks</a>
+      <a href="#cli">CLI and API</a>
+      <a href="https://github.com/Jigyashu789/team-all-n-beyond-dbph-hackathon-submission" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">New · AI safety · runs in your browser</p>
+      <h1>Is there a backdoor<br>in your AI?</h1>
+      <p class="lede">Dark patterns trick people. Backdoors trick AI. Backdoor Sentinel is an agent that works out what a file is,
+        picks the checks that fit, opens archives to look inside, and tells you what it found and why it matters:
+        model files that run code when loaded, poisoned training data, hidden instructions in prompts and booby-trapped agent tools.</p>
+
+      <div class="scanner" id="scanner">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab active" data-tab="files" aria-selected="true">Check files</button>
+          <button role="tab" class="tab" data-tab="paste" aria-selected="false">Paste a prompt or config</button>
+          <button role="tab" class="tab" data-tab="examples" aria-selected="false">Try an example</button>
+        </div>
+
+        <div class="panel" id="panel-files" data-panel="files">
+          <label class="drop" id="drop">
+            <input id="file-input" type="file" multiple>
+            <b>Drop files here or click to choose</b>
+            <span>Models (.pkl, .joblib, .pt, .keras, .h5, .gguf, .safetensors), datasets (.csv, .tsv, .jsonl), prompts, MCP and tool configs (.json, .md, .txt, .html)</span>
+          </label>
+          <p class="hint">Files are read in your browser and never uploaded. Nothing is loaded or run: model files are only read byte by byte.</p>
+        </div>
+
+        <form class="panel hidden" id="panel-paste" data-panel="paste">
+          <textarea id="paste-input" rows="7" placeholder="Paste a system prompt, a web page, a tool description or an MCP config (JSON)"></textarea>
+          <button class="go" type="submit">Check it</button>
+          <p class="hint">Runs entirely in your browser.</p>
+        </form>
+
+        <div class="panel hidden" id="panel-examples" data-panel="examples">
+          <p>Each example is built on this page and only read by the agent, never run.</p>
+          <div class="row examples">
+            <button class="ghost" type="button" data-example="tool">Poisoned MCP tool</button>
+            <button class="ghost" type="button" data-example="pickle">Booby-trapped model file</button>
+            <button class="ghost" type="button" data-example="dataset">Poisoned training set</button>
+            <button class="ghost" type="button" data-example="page">Web page with hidden orders</button>
+            <button class="ghost" type="button" data-example="clean">Clean system prompt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="error hidden" id="error" role="alert"></div>
+    <section class="results hidden" id="bd-results" aria-live="polite"></section>
+
+    <section class="how" id="checks">
+      <h2>What it checks</h2>
+      <div class="steps">
+        <div class="step"><span>1</span><h3>Model files</h3><p>Pickle, joblib and PyTorch files run code when loaded. The agent walks every opcode without loading anything and lists what the file would import and call. It also checks Keras Lambda layers, GGUF chat templates that reach Python internals, and safetensors headers.</p></div>
+        <div class="step"><span>2</span><h3>Training data</h3><p>A data-poisoning backdoor plants a rare token in a few rows and flips their label. For every frequent, one-sided token, the agent asks: would these rows get another label without it? It also flags invisible-character triggers and conflicting labels.</p></div>
+        <div class="step"><span>3</span><h3>Prompts and agent tools</h3><p>Hidden instructions that steer an AI: invisible Unicode tag text, emoji smuggling, bidi tricks, instruction overrides, secret trigger phrases, concealment, data exfiltration, secret-file access, hidden HTML, encoded payloads and poisoned MCP tool descriptions.</p></div>
+      </div>
+      <p class="muted note">A screening aid, not a guarantee. Static checks can't see a backdoor trained into a model's weights: test model behaviour on trigger-stamped inputs too.</p>
+    </section>
+
+    <section class="api" id="cli">
+      <h2>CLI and API</h2>
+      <p>Check a whole project, or gate a training pipeline in CI. The command exits with code 1 when it finds something serious.</p>
+<pre><code>npm run backdoor-scan -- models/ data/ prompts/ --fail-on high
+
+curl -X POST https://<span class="host"></span>/api/backdoor \
+  -H "Content-Type: application/json" \
+  -d '{"name": "tools.json", "text": "{\"tools\": [...]}"}'</code></pre>
+      <p class="muted">The API takes <code>{"text": ...}</code> or <code>{"name": ..., "base64": ...}</code> for files up to about 1.4 MB, and returns the same report as this page.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Backdoor Sentinel is part of Dark Pattern Buster by Team All-n-Beyond. Built by Jigyashu Saxena.</p>
+    <p class="muted">It only reads files and reports. It doesn't load models, run code or send your files anywhere.</p>
+  </footer>
+
+  <script src="core/backdoor-agent.js"></script>
+  <script src="backdoor.js"></script>
+</body>
+</html>
